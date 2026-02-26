@@ -1,0 +1,23 @@
+[project]
+name = "base-vision-frame-extract"
+version = "1.0.0"
+description = "Extracts frames from a video file at deterministic intervals."
+authors = [
+    {name = "ProsperChuks",email = "prosperc40@gmail.com"}
+]
+license = {text = "Copyright (c) TerraHaptix. All rights reserved."}
+readme = "README.md"
+
+[tool.poetry]
+packages = [{ include = "base_vision_frame_extract" }]
+
+[tool.poetry.dependencies]
+python = ">=3.12"
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.0.0"
+pytest-asyncio = ">=0.23.0"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"

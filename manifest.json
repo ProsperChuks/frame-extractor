@@ -1,0 +1,94 @@
+{
+    "name": "base.vision.frame.extract",
+    "version": "1.0.0",
+    "domain": "base",
+    "tags": ["pre-processor", "video", "frame-extraction", "cv2", "sampling", "utility"],
+    "s_desc": "Extracts frames from video at specified intervals -> frame records with manifest URIs.",
+    "l_desc": "# Frame Extractor\nVideo frame extraction utility for downstream vision pipelines.\n\n### Overview\nA pre-processing capability that extracts frames from video files at configurable intervals. Supports multiple video formats (MP4, AVI, MKV) and outputs individual frames with associated metadata records and manifest URIs for downstream capabilities such as object detection, classification, or analysis pipelines.\n\n### Features\n- **Configurable Sampling**: Extract every Nth frame with adjustable sample rate\n- **Multiple Formats**: Supports MP4, AVI, and MKV video inputs; outputs JPG or PNG frames\n- **Quality Control**: Configurable JPEG compression quality (default 95%)\n- **Flexible Storage**: Works with local paths, file://, or s3:// URIs\n- **Rich Metadata**: Outputs frame records with timestamps, dimensions, and content hashes\n- **Manifest Generation**: Creates manifest entries with URIs for downstream consumption\n\n### Input/Output\n- **Input**: Video file URI with optional sampling parameters (sample_rate, output_format, jpeg_quality)\n- **Output**: Summary statistics, frame records with metadata, and manifest array with file URIs and content hashes\n\n### Keywords\nvideo, frame-extraction, sampling, pre-processor, cv2, utility, pipeline, manifest, metadata",
+    "input": {
+        "types": ["video/*"],
+        "schema": {
+            "type": "object",
+            "properties": {
+                "media_uri": {
+                    "type": "string",
+                    "description": "URI of the video file (local path, file://, or s3://)"
+                },
+                "params": {
+                    "type": "object",
+                    "properties": {
+                        "sample_rate": {
+                            "type": "integer",
+                            "default": 1,
+                            "description": "Extract 1 frame every N frames"
+                        },
+                        "output_dir": {
+                            "type": "string",
+                            "description": "Directory to save extracted frames"
+                        },
+                        "output_format": {
+                            "type": "string",
+                            "enum": ["jpg", "png"],
+                            "default": "jpg"
+                        },
+                        "jpeg_quality": {
+                            "type": "integer",
+                            "default": 95
+                        }
+                    }
+                }
+            },
+            "required": ["media_uri"]
+        }
+    },
+    "output": {
+        "types": ["application/json"],
+        "schema": {
+            "type": "object",
+            "properties": {
+                "summary": {
+                    "type": "object",
+                    "properties": {
+                        "total_frames": {"type": "integer"},
+                        "sampled_frames": {"type": "integer"},
+                        "video_duration_sec": {"type": "number"},
+                        "fps": {"type": "number"},
+                        "sample_rate": {"type": "integer"},
+                        "output_dir": {"type": "string"}
+                    }
+                },
+                "records": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {"type": "string"},
+                            "frame_id": {"type": "string"},
+                            "frame_number": {"type": "integer"},
+                            "timestamp_ms": {"type": "integer"},
+                            "kind": {"type": "string"},
+                            "width": {"type": "integer"},
+                            "height": {"type": "integer"},
+                            "content_hash": {"type": "string"}
+                        }
+                    }
+                },
+                "manifest": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {"type": "string"},
+                            "frame_id": {"type": "string"},
+                            "uri": {"type": "string"},
+                            "kind": {"type": "string"},
+                            "size_bytes": {"type": "integer"},
+                            "content_hash": {"type": "string"}
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "prerequisites": []
+}
